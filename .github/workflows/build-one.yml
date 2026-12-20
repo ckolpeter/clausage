@@ -59,7 +59,7 @@ jobs:
             npx electron-builder ${{ inputs.target }} --publish never
           fi
 
-      # Mac 版：確認有完整的 ad-hoc 簽章（沒有簽章時，Apple Silicon 從網路下載會顯示「已損毀」打不開），
+      # Mac 版：確認整個 App 有完整的 ad-hoc 簽章（不是只有執行檔被編譯器簽過），
       # 兩種 CPU 都包含在內，而且真的能啟動、不會一開就當掉
       - name: Check the macOS app (signature, architectures, launch)
         if: ${{ runner.os == 'macOS' }}
