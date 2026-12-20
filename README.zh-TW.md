@@ -47,7 +47,7 @@ brew install --cask ckolpeter/tap/clausage
 
 目前尚未簽章：
 - **Windows**：SmartScreen 點「其他資訊 → 仍要執行」
-- **macOS**：第一次開啟時對 App 按右鍵 →「打開」
+- **macOS**（只有第一次）：先打開 Clausage 一次，macOS 說無法驗證時按「完成」，再到「系統設定 → 隱私權與安全性」按「強制打開」。macOS 14 以前也可以直接對 App 按右鍵 →「打開」。
 
 ## 使用
 

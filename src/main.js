@@ -115,8 +115,11 @@ function resolveLang(pref) {
   return FALLBACK;
 }
 
+/** The click-through shortcut is Ctrl+Alt+Shift+C in the strings; on macOS it's ⌘⌥⇧C */
+const platformKeys = (s) => (IS_MAC ? s.replaceAll('Ctrl+Alt+Shift+C', '⌘⌥⇧C') : s);
+
 function t(key, vars = {}) {
-  const s = LOCALES[lang]?.[key] ?? LOCALES[FALLBACK]?.[key] ?? key;
+  const s = platformKeys(LOCALES[lang]?.[key] ?? LOCALES[FALLBACK]?.[key] ?? key);
   return s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? `{${k}}`));
 }
 
@@ -972,7 +975,11 @@ function updateTray() {
 }
 
 // ---------------------------------------------------------------- IPC
-ipcMain.handle('i18n', () => ({ lang, dict: { ...LOCALES[FALLBACK], ...LOCALES[lang] } }));
+ipcMain.handle('i18n', () => {
+  const dict = { ...LOCALES[FALLBACK], ...LOCALES[lang] };
+  for (const k of Object.keys(dict)) dict[k] = platformKeys(dict[k]);
+  return { lang, dict };
+});
 ipcMain.handle('get-state', () => ({ state: lastState, opts: viewOpts() }));
 ipcMain.on('refresh', () => refresh());
 ipcMain.on('login', () => openLogin());

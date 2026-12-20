@@ -47,7 +47,7 @@ brew install --cask ckolpeter/tap/clausage
 
 Builds are not code-signed yet:
 - **Windows:** in SmartScreen, click *More info → Run anyway*
-- **macOS:** right-click the app → *Open* (first launch only)
+- **macOS** (first launch only): open Clausage once; when macOS says it can't verify the app, click *Done*, then go to *System Settings → Privacy & Security* and click *Open Anyway*. On macOS 14 and earlier you can instead right-click the app → *Open*.
 
 ## Usage
 

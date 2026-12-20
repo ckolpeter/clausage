@@ -82,6 +82,8 @@
       ],
       "icon": "assets/icon.png",
       "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
       "extendInfo": {
         "LSUIElement": true
       }

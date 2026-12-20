@@ -45,7 +45,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # 尚未設定簽章：停用 macOS 自動尋找憑證
-          # 之後加入簽章時，設定 secrets：CSC_LINK、CSC_KEY_PASSWORD、APPLE_ID、APPLE_APP_SPECIFIC_PASSWORD、APPLE_TEAM_ID
+          # 之後加入簽章時，設定 secrets：CSC_LINK、CSC_KEY_PASSWORD、APPLE_ID、APPLE_APP_SPECIFIC_PASSWORD、APPLE_TEAM_ID，
+          # 並把 package.json 的 build.mac.identity（目前 "-" = ad-hoc）和 hardenedRuntime: false 拿掉
           CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.CSC_LINK == '' && 'false' || 'true' }}
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
@@ -57,6 +58,27 @@ jobs:
           else
             npx electron-builder ${{ inputs.target }} --publish never
           fi
+
+      # Mac 版：確認有完整的 ad-hoc 簽章（沒有簽章時，Apple Silicon 從網路下載會顯示「已損毀」打不開），
+      # 兩種 CPU 都包含在內，而且真的能啟動、不會一開就當掉
+      - name: Check the macOS app (signature, architectures, launch)
+        if: ${{ runner.os == 'macOS' }}
+        shell: bash
+        run: |
+          app="$(ls -d dist/mac*/Clausage.app | head -1)"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv "$app" 2>&1 | grep -E '^(Format|Signature|Identifier)='
+          archs="$(lipo -archs "$app/Contents/MacOS/Clausage")"
+          echo "architectures: $archs"
+          [[ "$archs" == *x86_64* && "$archs" == *arm64* ]] || { echo "::error::expected a universal app, got: $archs"; exit 1; }
+          "$app/Contents/MacOS/Clausage" > launch.log 2>&1 &
+          pid=$!
+          sleep 15
+          if ! kill -0 "$pid" 2>/dev/null; then
+            echo "::error::Clausage quit or crashed at launch"; cat launch.log; exit 1
+          fi
+          kill "$pid"; wait "$pid" 2>/dev/null || true
+          echo "launched and kept running for 15 s"
 
       - name: Upload artifacts
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}

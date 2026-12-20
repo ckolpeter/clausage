@@ -42,7 +42,11 @@ test('tray number on each platform (simulated)', () => {
   assert.equal(mac.platform, 'darwin');
   assert.equal(mac.trayTitle.trim(), '45%');
   assert.equal(mac.trayImage, false);
+  // Shortcut names follow the platform: ⌘⌥⇧C on macOS, Ctrl+Alt+Shift+C elsewhere
+  assert.ok(mac.trayMenu.some(l => l.includes('⌘⌥⇧C')), mac.trayMenu.join(' | '));
+  assert.ok(!JSON.stringify(mac.i18n).includes('Ctrl+Alt+Shift+C'));
   const win = run({ SIM_PLATFORM: 'win32' });
+  assert.ok(win.trayMenu.some(l => l.includes('Ctrl+Alt+Shift+C')));
   assert.equal(win.trayImage, true);
   assert.equal(win.trayTitle, '');
 });

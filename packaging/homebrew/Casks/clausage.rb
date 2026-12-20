@@ -23,8 +23,9 @@ cask "clausage" do
   ]
 
   caveats <<~EOS
-    Clausage is not code-signed yet. If macOS refuses to open it, right-click
-    the app in /Applications and choose Open (first launch only), or run:
-      xattr -dr com.apple.quarantine /Applications/Clausage.app
+    Clausage is not notarized by Apple yet. On first launch macOS says it
+    can't verify the app: click Done, then open System Settings → Privacy &
+    Security and click "Open Anyway". (macOS 14 and earlier: right-click the
+    app in /Applications and choose Open.)
   EOS
 end

@@ -49,7 +49,7 @@ setTimeout(async () => {
   const after = await ipc['settings:get']();
   process.stdout.write('\n@@RESULT@@' + JSON.stringify({
     state, tooltip: global.__tooltip, trayImage: !!global.__trayImage, trayImageKind: global.__trayImage, trayTitle: global.__trayTitle || '', platform: process.platform,
-    languages: settings.languages.length, notes: (global.__notes || []).map(n => n.title), thresholds: after.config.notifyThresholds, accountsAfter: after.config.accounts.length, config: after.config, usageFetches, google,
+    languages: settings.languages.length, notes: (global.__notes || []).map(n => n.title), thresholds: after.config.notifyThresholds, accountsAfter: after.config.accounts.length, config: after.config, usageFetches, google, trayMenu: global.__trayMenu || [], i18n: (await ipc.i18n()).dict,
   }));
   process.exit(0);
 }, Number(process.env.WAIT_MS || 800));
